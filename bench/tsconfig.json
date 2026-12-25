@@ -3,7 +3,10 @@
   "extends": "../tsconfig.json",
   "compilerOptions": {
     "allowImportingTsExtensions": true,
-    "noEmit": true
+    "noEmit": true,
+    // The bench runs the built dist/, but CI lints before it builds: resolve
+    // those imports to the sources when dist/ is absent.
+    "rootDirs": ["../src", "../dist"]
   },
   "include": ["src"]
 }
