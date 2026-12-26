@@ -168,6 +168,19 @@ a Russian article), while genuinely other-language text sits at 2.3 % and up.
 should carry its language's full alphabet — a partial one contradicts its own
 word lists.
 
+#### Bulgarian and Serbian
+
+No Cyrillic letter is Bulgarian's alone on a full roster, so it is decided by
+words, as is Serbian text without `ђ`/`ћ` against Macedonian. Both word lists
+are hand-curated and still miss a good share of short strings, which come back
+`"unknown"` or as a sibling.
+
+**Latin-script Serbian is not supported:** the `sr` profile is Cyrillic only.
+Text where `č ć đ š ž` make up 2 % of the letters or more is `"unknown"` to
+`en`, but text that happens to use only `a–z` goes to `en` when `en` is the roster's only Latin candidate, flagged
+`discriminating: false`. To get `"unknown"` for that too, use
+`compile({ candidates, nonDiscriminatingScript: "unknown" })`.
+
 ### Roster-free Cyrillic fast-path
 
 `langtell/classify` scores a snippet _relative to a roster you pass in_.
