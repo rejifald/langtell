@@ -20,8 +20,9 @@
  *   from VESUM's list of words to replace and from Ukrainian shop pages. Telling
  *   surzhyk from Russian is a question of its own, not one for this list.
  *
- * A word that is Russian only is not left out because a brand uses it, with one
- * exception: «линия», for the reason in `classify.curated.test.ts`.
+ * A word that is Russian only is not left out because a brand uses it. So an
+ * unquoted Russian brand can read a Ukrainian title as Russian («Крем Чистая
+ * линия»); in quotation marks it gives no pieces.
  *
  * Behind `langtell/profiles`, like the other lists: the zero-dependency core never
  * imports it.
@@ -103,7 +104,7 @@ export const RU_CURATED: readonly string[] = [
   `),
   // Beauty, health, household
   ...words(`
-    щетка щетки щеток крема кремов шампуня ногтей ногти лица лицо тела тело ног
+    щетка щетки щеток крема кремов линия шампуня ногтей ногти лица лицо тела тело ног
     ресниц бровей духов кожу средство средства средств средством очищения чистящих
     пятен запаха запахов порошка витамин бритье бритья маникюра массажер массажера
     массажа лечения похудения подгузники подгузников пеленки пеленка пеленок
@@ -233,7 +234,7 @@ export const BG_CURATED: readonly string[] = words(`
   батареи устройство устройства динамики микрофон микрофона клавиатура нагревателя
   весов управления светодиод света питания инструмент инструмента отвертка отвертки
   ножовка клещи винт винта винтов шлифовки резки клея смесителя смесители давления
-  петли железа двигателя цепи сцепления смазка смазки крема лица тела духов средство
+  петли железа двигателя цепи сцепления смазка смазки крема линия лица тела духов средство
   средства витамин маникюра лечения пеленки пеленка игра творчества творчество
   пластилин елка рождения снежинки туризма плавания щенка клетка аквариума обзор
   обзора сравнения серия серии сезона песни песен стоят приготовления пирожки супа

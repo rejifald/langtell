@@ -94,7 +94,7 @@ describe("the curated words", () => {
   });
 
   it("hold Russian words that brands use too", () => {
-    expect(RU_CURATED).toEqual(expect.arrayContaining(["здоровье", "медведь"]));
+    expect(RU_CURATED).toEqual(expect.arrayContaining(["здоровье", "медведь", "линия"]));
   });
 
   it("add only what the letters and the endings do not already decide", () => {
