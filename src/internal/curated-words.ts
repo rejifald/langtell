@@ -9,7 +9,11 @@
  * rung 1 decides on that letter, and so is a word an admitted ending already
  * reads («крепление»).
  *
- * Two kinds of word are left out by hand, because the gate's dictionary does not
+ * The list is a glossary. It states one thing about a word: that it belongs to
+ * Russian only. Brands, context and what a title means are not its concern; the
+ * rung's lead of two and its reading of quotations deal with those.
+ *
+ * Two kinds of word do not belong to Russian only and are left out by hand, because the gate's dictionary does not
  * know them:
  *
  * - Words Ukrainian has too, as an old or a variant form, often with another
@@ -20,8 +24,7 @@
  *   from VESUM's list of words to replace and from Ukrainian shop pages. Telling
  *   surzhyk from Russian is a question of its own, not one for this list.
  *
- * A word that is Russian only is not left out because a brand uses it. So an
- * unquoted Russian brand can read a Ukrainian title as Russian («Крем Чистая
+ * A Russian-only word is listed also when a brand uses it. So an unquoted brand can read a Ukrainian title as Russian («Крем Чистая
  * линия»); in quotation marks it gives no pieces.
  *
  * Behind `langtell/profiles`, like the other lists: the zero-dependency core never
