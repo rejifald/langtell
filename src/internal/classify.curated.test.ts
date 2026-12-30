@@ -160,9 +160,10 @@ describe("rung 2c — quotations and scripts", () => {
     expect(russianPieces("«Большая городская распродажа»")).toBe(0);
   });
 
-  it("keeps an unquoted brand of one ending and a word left out for it", () => {
-    // «линия» is Russian, but with «чистая» it would make this Ukrainian title Russian.
-    expect(russianPieces("Крем Чистая линия")).toBe(1);
+  it("reads an unquoted brand like any other Russian words", () => {
+    // The accepted cost of listing «линия», a word that is Russian only.
+    expect(russianPieces("Крем Чистая линия")).toBe(2);
+    expect(russianPieces("Крем «Чистая линия»")).toBe(0);
   });
 
   it("still reads the words outside the quotation", () => {
