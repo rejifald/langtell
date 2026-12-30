@@ -1,5 +1,20 @@
 # langtell
 
+## 0.9.0
+
+### Minor Changes
+
+- b403c68: `curatedEvidence` now reads Russian words as well as word endings, so more short Russian titles without a distinctive letter are recognised.
+
+  - Profiles have an optional `words.curated` list, read by rung `"2c"` only. `ru` ships 982 words of product and video titles («набор», «чехол», «обзор»), and none of them is a form in a full Ukrainian dictionary. The other Cyrillic profiles state which of those words they share.
+  - A word is one piece even when its ending counts too, and rung `"2c"` still needs a lead of two. «Набор для разборки мотоциклетной цепи» now reads `ru` instead of `unknown`.
+
+  Behaviour without the option is unchanged. The `langtell/profiles` data grows from about 6.5 kB to 12 kB compressed.
+
+### Patch Changes
+
+- b403c68: Remove the Russian words from the Ukrainian frequent list. Its subtitle corpus carries Russian lines, so 105 of its 377 entries were Russian words («что», «как», «спасибо») or fragments. A word that both languages list counts for neither, so these silently cancelled the same words in the Russian list. «Спасибо, хорошо, сейчас приду» now reads `ru` at rung `2b` instead of `unknown`. The other 272 entries keep their order.
+
 ## 0.8.0
 
 ### Minor Changes
