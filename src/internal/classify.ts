@@ -6,6 +6,10 @@
  *
  *   1   alphabet       — characters distinctive within the candidate set
  *   2a  function words — curated grammatical markers (highest precision)
+ *   2c  curated pieces — opt-in ({@link ClassifyOptions.curatedEvidence}): word
+ *                        endings one candidate uses and no other does; read
+ *                        between 2a and 2b, and needs a lead of
+ *                        {@link CURATED_MIN_LEAD}
  *   2b  frequent words — corpus content words
  *   3   franc          — optional trigram backstop for the distinctive-free
  *                        residual, injected as a resolver (this module stays
@@ -31,7 +35,7 @@
  * classifies on rung 1.
  */
 import type { LanguageProfile } from "../types.js";
-import { stripNoise, stripQuoted } from "./scrub.js";
+import { dropQuoted, stripNoise, stripQuoted } from "./scrub.js";
 
 // Re-exported so the classifier stays the one door onto its own preprocessing.
 export { stripNoise, stripQuoted } from "./scrub.js";
@@ -39,7 +43,7 @@ export { stripNoise, stripQuoted } from "./scrub.js";
 export const FRANC_RUNG = 3;
 
 /** Which rung decided a verdict; `null` when unknown. */
-export type Rung = 1 | "2a" | "2b" | typeof FRANC_RUNG | null;
+export type Rung = 1 | "2a" | "2b" | "2c" | typeof FRANC_RUNG | null;
 
 export interface SnippetVerdict {
   /** Winning language code, or the sentinel `"unknown"`. */
@@ -55,6 +59,12 @@ export interface SnippetVerdict {
    *  script, selected by script alone (no evidence it is *distinctively* that
    *  language). `false` for `"unknown"`. */
   discriminating: boolean;
+  /** Only under {@link ClassifyOptions.curatedEvidence}, and only when rung 2c
+   *  was read (it decided, or a later rung did): the net lead in pieces that
+   *  rung 2c counted for `language`. Negative when the pieces argue for another
+   *  candidate. A caller that does not trust a late rung on its own can ask for
+   *  a piece behind it. Absent when rung 1 or 2a decided, and on `"unknown"`. */
+  pieces?: number;
 }
 
 /** A rung's verdict before {@link classifyBySnippet} stamps on the scope-derived
@@ -101,6 +111,13 @@ export const RUNG3_MIN_LENGTH = 24;
  *  («привет») stays below it; a clause («Самые дешевые») clears it. */
 export const MINORITY_MIN_LETTERS = 8;
 
+/** The fewest letters a word needs before its ending is read (rung 2c). */
+export const ENDING_MIN_LETTERS = 4;
+
+/** The lead, in pieces, rung 2c needs to answer. One is not enough: a foreign
+ *  brand name inside a sentence supplies one by itself. */
+export const CURATED_MIN_LEAD = 2;
+
 /** Options for {@link classifyBySnippet}. */
 export interface ClassifyOptions {
   /**
@@ -124,6 +141,27 @@ export interface ClassifyOptions {
    * trigram backstop on 42 characters when its Cyrillic is a 20-character name.
    */
   isolateScripts?: boolean;
+  /**
+   * Read rung 2c, the curated evidence, between rungs 2a and 2b. Off by default;
+   * when on:
+   *
+   * - **A piece** is a word of at least {@link ENDING_MIN_LETTERS} letters whose
+   *   ending exactly one candidate uses ({@link LanguageProfile.endings}) and
+   *   which is not on that ending's exception list. A repeated word is one piece.
+   * - **A candidate's lead** is its pieces minus the evidence for the strongest
+   *   other candidate: that one's pieces plus the words of its `function` and
+   *   `frequent` lists. A word that is evidence for two candidates counts for
+   *   neither.
+   * - **The rung answers** only with a lead of {@link CURATED_MIN_LEAD} or more,
+   *   and never on quoted words, however much of the text they are.
+   * - **The verdict carries** {@link SnippetVerdict.pieces}, also when a later
+   *   rung decided.
+   *
+   * It exists for short titles without a distinctive letter: nothing in «Сумка
+   * женская кожаная» is a letter Ukrainian lacks, but «женская» and «кожаная» are
+   * not Ukrainian forms.
+   */
+  curatedEvidence?: boolean;
 }
 
 /** The script most of `text` is written in, or `null` if it carries no letters.
@@ -452,6 +490,87 @@ function wordRung(
   return r ? { language: r.code, margin: r.margin, rung } : null;
 }
 
+/** The admitted ending `token` carries, or `null` when it carries none, is too
+ *  short to read, or is an exception to the one it carries. */
+function endingOf(token: string, scoped: readonly LanguageProfile[]): string | null {
+  if ([...token].length < ENDING_MIN_LETTERS) return null;
+  let found: string | null = null;
+  for (const { endings = [] } of scoped) {
+    for (const { ending, exceptions } of endings) {
+      if (!token.endsWith(ending)) continue;
+      if (exceptions.includes(token)) return null;
+      found = ending;
+    }
+  }
+  return found;
+}
+
+/**
+ * Rung 2c's count: each candidate's net lead in pieces (see
+ * {@link ClassifyOptions.curatedEvidence}). Only endings are pieces; a word from
+ * a candidate's existing lists argues against the others and never for its own.
+ */
+function curatedLeads(text: string, scoped: readonly LanguageProfile[]): Map<string, number> {
+  const listed = scoped.map(
+    ({ words }) => new Set([...(words?.function ?? []), ...(words?.frequent ?? [])]),
+  );
+  const pieces = scoped.map(() => 0);
+  const evidence = scoped.map(() => 0);
+  for (const token of new Set(tokenize(text))) {
+    const ending = endingOf(token, scoped);
+    const carries = scoped.map(
+      ({ endings = [] }) => ending !== null && endings.some((e) => e.ending === ending),
+    );
+    const owners = scoped.flatMap((_, i) => (carries[i] || listed[i]?.has(token) ? [i] : []));
+    const [owner] = owners;
+    if (owners.length !== 1 || owner === undefined) continue;
+    evidence[owner] = (evidence[owner] ?? 0) + 1;
+    if (carries[owner]) pieces[owner] = (pieces[owner] ?? 0) + 1;
+  }
+  return new Map(
+    scoped.map(({ code }, i) => {
+      const against = Math.max(0, ...evidence.filter((_, other) => other !== i));
+      return [code, (pieces[i] ?? 0) - against];
+    }),
+  );
+}
+
+/** Rung 2c: the candidate whose lead clears {@link CURATED_MIN_LEAD}. Two can't:
+ *  each one's pieces count against the other. */
+function curatedRung(leads: ReadonlyMap<string, number>): RungVerdict | null {
+  for (const [language, margin] of leads) {
+    if (margin >= CURATED_MIN_LEAD) return { language, margin, rung: "2c" };
+  }
+  return null;
+}
+
+/**
+ * The word rungs in ladder order: 2a, then 2c when it is on, then 2b, then
+ * `last` (the trigram backstop, where there is one). From 2c on, the verdict
+ * carries rung 2c's count for the language that won.
+ *
+ * `ownWords` is the same text without its quotations, for rung 2c alone: the
+ * other rungs read the text whole.
+ */
+function wordRungs(
+  text: string,
+  ownWords: string,
+  scoped: readonly LanguageProfile[],
+  options: ClassifyOptions,
+  last?: () => RungVerdict | null | undefined,
+): (RungVerdict & Pick<SnippetVerdict, "pieces">) | null {
+  const tokens = tokenize(text);
+  if (tokens.length === 0) return null;
+  const byFunction = wordRung(tokens, scoped, "function", "2a");
+  if (byFunction) return byFunction;
+
+  const leads = options.curatedEvidence ? curatedLeads(ownWords, scoped) : null;
+  const verdict =
+    (leads && curatedRung(leads)) ?? wordRung(tokens, scoped, "frequent", "2b") ?? last?.();
+  if (!verdict) return null;
+  return leads ? { ...verdict, pieces: leads.get(verdict.language) ?? 0 } : verdict;
+}
+
 /**
  * Classify `text` among `candidates`. Synchronous and allocation-light. Returns
  * `"unknown"` on empty evidence, on a tie inside the candidate set, when nothing
@@ -490,7 +609,7 @@ export function classifyBySnippet<P extends LanguageProfile = LanguageProfile>(
   const discriminating = scoped.length >= 2;
 
   if (options.isolateScripts && !discriminating) {
-    const minority = minorityVerdict(cleaned, candidates, scoped);
+    const minority = minorityVerdict(cleaned, candidates, scoped, options);
     if (minority) return minority;
   }
 
@@ -515,7 +634,7 @@ export function classifyBySnippet<P extends LanguageProfile = LanguageProfile>(
   // Derived on first use: the texts that never reach a verdict — most of them —
   // never pay for it.
   let alphabet: TextAlphabet | undefined;
-  const settle = (verdict: RungVerdict): SnippetVerdict => {
+  const settle = (verdict: Omit<SnippetVerdict, "discriminating">): SnippetVerdict => {
     const winner = scoped.find((c) => c.code === verdict.language);
     alphabet ??= alphabetOfScrubbed(stripQuoted(cleaned));
     if (winner && contradictionOf(alphabet, winner).share >= CONTRADICTION_SHARE) return UNKNOWN;
@@ -525,13 +644,9 @@ export function classifyBySnippet<P extends LanguageProfile = LanguageProfile>(
   const byLetter = letterRung(cleaned, scoped);
   if (byLetter) return settle(byLetter);
 
-  const tokens = tokenize(cleaned);
-  if (tokens.length === 0) return UNKNOWN;
-
-  const byWord =
-    wordRung(tokens, scoped, "function", "2a") ??
-    wordRung(tokens, scoped, "frequent", "2b") ??
-    rung3?.(options.isolateScripts ? textInScope(cleaned, scoped) : cleaned, scoped);
+  const byWord = wordRungs(cleaned, dropQuoted(cleaned), scoped, options, () =>
+    rung3?.(options.isolateScripts ? textInScope(cleaned, scoped) : cleaned, scoped),
+  );
   return byWord ? settle(byWord) : UNKNOWN;
 }
 
@@ -547,6 +662,7 @@ function minorityVerdict(
   cleaned: string,
   candidates: readonly LanguageProfile[],
   dominant: readonly LanguageProfile[],
+  options: ClassifyOptions,
 ): SnippetVerdict | null {
   const first = dominant[0];
   const dominantScriptName = first === undefined ? null : scriptOfProfile(first);
@@ -561,8 +677,7 @@ function minorityVerdict(
 
   const verdict =
     letterRung(span, scoped) ??
-    wordRung(tokenize(span), scoped, "function", "2a") ??
-    wordRung(tokenize(span), scoped, "frequent", "2b");
+    wordRungs(span, scriptSpan(dropQuoted(cleaned), script), scoped, options);
   if (!verdict) return null;
   const winner = scoped.find((c) => c.code === verdict.language);
   const alphabet = alphabetOfScrubbed(stripQuoted(cleaned));

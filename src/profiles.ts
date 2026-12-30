@@ -14,6 +14,10 @@
  *                         are not alphabet letters (the intra-word apostrophe).
  *   - `words.function`  — curated grammatical markers, hand-verified.
  *   - `words.frequent`  — common everyday words from a subtitle-frequency corpus.
+ *   - `endings`         — which of the admitted word endings the language uses
+ *                         (rung 2c). Every Cyrillic profile states its own, an
+ *                         empty list included; read off a dictionary of that
+ *                         language, not from memory (see `profiles.test.ts`).
  *   - `iso6393`         — ISO 639-3 code for the optional franc engine.
  *
  * Curation rule for `function`: a token may appear in exactly one candidate's
@@ -23,6 +27,7 @@
  * only costs recall.
  */
 import type { LanguageCode, LanguageProfile } from "./types.js";
+import { AYA, IE, OE, OST, OY, TSIYA, YAYA } from "./internal/endings.js";
 import { FREQUENT_GENERATED } from "./internal/frequent.js";
 
 /** Belarusian has no subtitle frequency data — hand-curated content words. */
@@ -96,6 +101,7 @@ const uk: LanguageProfile = {
   // intra-word apostrophe (uk/be use it where ru uses ъ/nothing). All three
   // codepoints: U+0027 ' U+2019 ’ U+02BC ʼ.
   marks: "'’ʼ",
+  endings: [],
   words: {
     function: [
       "і",
@@ -134,6 +140,7 @@ const ru: LanguageProfile = {
   iso6393: "rus",
   // has ё ъ ы э and и; lacks і ї є ґ ў
   alphabet: "абвгдеёжзийклмнопрстуфхцчшщъыьэюя",
+  endings: [AYA, YAYA, OE, IE, OY, TSIYA, OST],
   words: {
     function: [
       "и",
@@ -175,6 +182,7 @@ const be: LanguageProfile = {
   alphabet: "абвгдеёжзійклмнопрстуўфхцчшыьэюя",
   // intra-word apostrophe — same uk/be keep-signal; inert between uk and be.
   marks: "'’ʼ",
+  endings: [AYA, YAYA, OE, OY],
   words: {
     function: [
       "і",
@@ -204,6 +212,7 @@ const bg: LanguageProfile = {
   // і ї є ґ ў. `ъ` is shared with ru — inert between {ru, bg}; the word rungs
   // decide, exactly the mechanism `be` relies on for its shared letters.
   alphabet: "абвгдежзийклмнопрстуфхцчшщъьюя",
+  endings: [AYA, YAYA, OE, IE, OY, TSIYA],
   words: {
     // Bulgarian-distinctive grammatical markers. Shared forms are omitted.
     function: [
@@ -281,6 +290,7 @@ const sr: LanguageProfile = {
   // profiles: ђ ћ (sr-only) and ј љ њ џ (shared with mk, inert between them; the
   // word rungs decide sr↔mk). No ё й щ ъ ы ь э ю я.
   alphabet: "абвгдђежзијклљмнњопрстћуфхцчџш",
+  endings: [],
   words: {
     // Serbian-distinctive grammatical markers. `сам` (I am) is omitted: it
     // collides with Macedonian `сам` ("alone"). Shared forms with mk (и, да, се,
@@ -311,6 +321,7 @@ const mk: LanguageProfile = {
   // Macedonian alphabet, 31 letters. Distinctive: ѓ ќ ѕ (mk-only) plus ј љ њ џ
   // (shared with sr). No ё й щ ъ ы ь э ю я, no ђ ћ (those are Serbian).
   alphabet: "абвгдѓежзѕијклљмнњопрстќуфхцчџш",
+  endings: [OE, IE],
   words: {
     // Macedonian-distinctive grammatical markers. The future particle `ќе` and
     // `зошто`/`затоа` use ќ (mk-only); the clitics `го`/`ги` and `сум` (I am) are
@@ -344,6 +355,7 @@ const kk: LanguageProfile = {
   // ө ұ ү һ і set it apart from every Slavic profile; it keeps the Russian set
   // (и й ё ц щ ъ ы ь э ю я) for loanwords. Highly distinctive, so low-risk.
   alphabet: "аәбвгғдеёжзийкқлмнңоөпрстуұүфхһцчшщъыіьэюя",
+  endings: [AYA, IE, OY, TSIYA],
   words: {
     // Kazakh function words — no overlap with any Slavic profile, so every form
     // is safely distinctive. (`ма`/`ба`/`бе`/`па` interrogative particles are

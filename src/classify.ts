@@ -5,11 +5,12 @@
  * (`language`, `confidence`, `evidence[]`) stays the default surface and is
  * unchanged by this entry. This subpath exposes the layer *beneath* it: the
  * candidate-relative ladder classifier's raw {@link SnippetVerdict} — which
- * {@link Rung} decided (distinctive letters → function words → frequent words →
- * an optional trigram backstop) and the integer `margin` (the winner's lead over
- * the runner-up). A single `confidence` float can reconstruct neither, so the
- * power-user cases that need them — per-rung safety gates, diagnostics,
- * labeling — reach for this door while the common path keeps a narrow interface.
+ * {@link Rung} decided (distinctive letters → function words → opt-in curated
+ * endings → frequent words → an optional trigram backstop) and the integer
+ * `margin` (the winner's lead over the runner-up). A single `confidence` float can
+ * reconstruct neither, so the power-user cases that need them — per-rung safety
+ * gates, diagnostics, labeling — reach for this door while the common path keeps a
+ * narrow interface.
  *
  * Zero-dependency and franc-free: scoring is relative to the candidate roster
  * you pass in, so nothing here pulls profile data or franc's trigram tables. The
@@ -47,6 +48,8 @@ export {
   contradiction,
   CONTRADICTION_SHARE,
   contradictionOf,
+  CURATED_MIN_LEAD,
+  ENDING_MIN_LETTERS,
   FRANC_RUNG,
   MINORITY_MIN_LETTERS,
   RUNG3_MIN_LENGTH,

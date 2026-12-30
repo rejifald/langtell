@@ -74,6 +74,38 @@ describe("PROFILES registry", () => {
   });
 });
 
+describe("endings", () => {
+  // Read off a hunspell dictionary of each language with its forms expanded
+  // (dictionary-be 1.0.0, -bg 2.0.0, -sr 4.0.0, -mk 2.0.0; taem/hunspell-kk for
+  // Kazakh, entries only), as the number of words of four letters or more:
+  //
+  //        -ая    -яя  -ое  -ие   -ой   -ция  -ость
+  //   be   21533  91   587  0     1055  0     0      «новая», «сіняя», «другое», «такой»
+  //   bg   197    12   6    1363  123   699   0      «желая», «влияя», «някое», «здание», «някой», «станция»
+  //   sr   0      0    10   6     0     0     0      only names and borrowed words
+  //   mk   0      0    26   702   0     0     0      «некое», «издание»
+  //   kk   12     0    1    11    45    179   1      «шалкая», «дүние», «абырой», «операция»
+  //
+  // `uk` uses none by construction: `endings.dictionary.test.ts` is the gate.
+  it.each([
+    ["uk", []],
+    ["ru", ["ая", "яя", "ое", "ие", "ой", "ция", "ость"]],
+    ["be", ["ая", "яя", "ое", "ой"]],
+    ["bg", ["ая", "яя", "ое", "ие", "ой", "ция"]],
+    ["sr", []],
+    ["mk", ["ое", "ие"]],
+    ["kk", ["ая", "ие", "ой", "ция"]],
+  ])("%s states the endings it uses", (code, expected) => {
+    expect(PROFILES[code]?.endings?.map(({ ending }) => ending)).toEqual(expected);
+  });
+
+  it("is stated by every Cyrillic profile, even when it uses none", () => {
+    for (const profile of Object.values(PROFILES)) {
+      if (/\p{Script=Cyrillic}/u.test(profile.alphabet)) expect(profile.endings).toBeDefined();
+    }
+  });
+});
+
 describe("getProfiles", () => {
   it("resolves known codes and skips unknown ones", () => {
     expect(getProfiles(["uk", "ru"]).map((p) => p.code)).toEqual(["uk", "ru"]);

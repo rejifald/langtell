@@ -114,6 +114,7 @@
     "@size-limit/preset-small-lib": "^11.2.0",
     "@types/node": "^22.10.0",
     "@vitest/coverage-v8": "^4.1.7",
+    "dictionary-uk": "4.0.0",
     "eslint": "^9.39.4",
     "fallow": "^2.79.0",
     "lefthook": "^1.13.6",

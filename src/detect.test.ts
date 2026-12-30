@@ -184,3 +184,19 @@ describe("compile — isolateScripts", () => {
     ).toBe("ru");
   });
 });
+
+describe("compile — curatedEvidence", () => {
+  const candidates = [uk, en, ru];
+  const text = "Сумка женская кожаная";
+
+  it("forwards to the text producer: two Russian endings name the language", () => {
+    expect(compile({ candidates })({ text }).language).toBe("unknown");
+    expect(compile({ candidates, curatedEvidence: true })({ text }).language).toBe("ru");
+  });
+
+  it("lets that read overrule the element's own declaration, as 2a and 2b do", () => {
+    const attrs = { lang: "uk" };
+    expect(compile({ candidates })({ text, attrs }).language).toBe("uk");
+    expect(compile({ candidates, curatedEvidence: true })({ text, attrs }).language).toBe("ru");
+  });
+});

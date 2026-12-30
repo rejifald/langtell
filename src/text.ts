@@ -11,9 +11,10 @@ import {
  *
  * Wraps the ported snippet classifier ({@link classifyBySnippet}): noise strip →
  * dominant-script scope → distinctive letters (rung 1) → function words (2a) →
- * frequent words (2b). The `candidates` roster makes scoring roster-relative —
- * `і` decides Ukrainian only when Russian is also a candidate. Sync and
- * zero-dependency; the optional franc rung is injected via `rung3`.
+ * curated endings (2c, opt-in) → frequent words (2b). The `candidates` roster
+ * makes scoring roster-relative — `і` decides Ukrainian only when Russian is also a
+ * candidate. Sync and zero-dependency; the optional franc rung is injected via
+ * `rung3`.
  *
  * Emits at most one `kind: "title-script"` evidence item. The classifier's
  * integer `margin` (the winner's lead over the runner-up) maps to a 0..1

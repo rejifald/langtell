@@ -3,6 +3,7 @@ import { evidenceFromHtml } from "./html.js";
 import { DEFAULT_NODE_LANG_ATTRIBUTES, evidenceFromNodeLang } from "./node-lang.js";
 import { evidenceFromText } from "./text.js";
 import { fuse, type FuseOptions } from "./fuse.js";
+import type { ClassifyOptions } from "./internal/classify.js";
 import type {
   Classification,
   DetectContext,
@@ -24,14 +25,14 @@ import type {
 function builtIns(
   candidates: readonly LanguageProfile[] | undefined,
   nodeLangAttributes: readonly string[],
-  isolateScripts: boolean,
+  options: ClassifyOptions,
 ): SyncSource[] {
   return [
     {
       id: "text",
       sync: true,
       inputs: ["text"],
-      detect: (i) => evidenceFromText(i.text, candidates, undefined, { isolateScripts }),
+      detect: (i) => evidenceFromText(i.text, candidates, undefined, options),
     },
     { id: "html", sync: true, inputs: ["html"], detect: (i) => evidenceFromHtml(i.html) },
     {
@@ -68,11 +69,10 @@ export function compile<const E extends readonly EvidenceSource[] = []>(
   config: DetectorConfig<E> = {},
 ): DetectFn<E> {
   const sources: EvidenceSource[] = [
-    ...builtIns(
-      config.candidates,
-      config.nodeLangAttributes ?? DEFAULT_NODE_LANG_ATTRIBUTES,
-      config.isolateScripts ?? false,
-    ),
+    ...builtIns(config.candidates, config.nodeLangAttributes ?? DEFAULT_NODE_LANG_ATTRIBUTES, {
+      isolateScripts: config.isolateScripts ?? false,
+      curatedEvidence: config.curatedEvidence ?? false,
+    }),
     ...(config.engines ?? []),
   ];
   const hasAsync = sources.some((source) => !source.sync);
