@@ -118,9 +118,9 @@ describe("rung 2c — what is a piece", () => {
 
 describe("rung 2c — candidate-relative", () => {
   it("drops a curated word another candidate has", () => {
-    // Bulgarian has «набор» and not «ботинки».
-    expect(russianPieces("Набор ботинки", [uk, ru])).toBe(2);
-    expect(russianPieces("Набор ботинки", [uk, ru, bg])).toBe(1);
+    // Bulgarian has «набор» and not «кошелек».
+    expect(russianPieces("Набор кошелек", [uk, ru])).toBe(2);
+    expect(russianPieces("Набор кошелек", [uk, ru, bg])).toBe(1);
   });
 
   it("drops an ending another candidate uses", () => {
@@ -158,6 +158,11 @@ describe("rung 2c — quotations and scripts", () => {
     expect(russianPieces('Крем "Чистая вечерняя линия"')).toBe(0);
     expect(russianPieces("Крем «Чистая вечерняя линия»")).toBe(0);
     expect(russianPieces("«Большая городская распродажа»")).toBe(0);
+  });
+
+  it("keeps an unquoted brand of one ending and a word left out for it", () => {
+    // «линия» is Russian, but with «чистая» it would make this Ukrainian title Russian.
+    expect(russianPieces("Крем Чистая линия")).toBe(1);
   });
 
   it("still reads the words outside the quotation", () => {

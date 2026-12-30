@@ -150,8 +150,8 @@ classifyBySnippet("Сумка женская кожаная", [uk, ru]);
 // → { language: "unknown", … }
 classifyBySnippet("Сумка женская кожаная", [uk, ru], undefined, { curatedEvidence: true });
 // → { language: "ru", margin: 2, rung: "2c", pieces: 2, … }      «-ая» twice
-classifyBySnippet("Коврик для ванной", [uk, ru], undefined, { curatedEvidence: true });
-// → { language: "ru", margin: 2, rung: "2c", pieces: 2, … }      «коврик» and «-ой»
+classifyBySnippet("Чехол для кожаной сумки", [uk, ru], undefined, { curatedEvidence: true });
+// → { language: "ru", margin: 2, rung: "2c", pieces: 2, … }      «чехол» and «-ой»
 ```
 
 - **It needs a lead of two pieces** (`CURATED_MIN_LEAD`). A piece is a word on the

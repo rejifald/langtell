@@ -23,6 +23,10 @@ const REJECTED = ["ого", "ка", "ки"];
  *  inflected form, or typed without the apostrophe. */
 const REFUSED = ["куртка", "стекло", "мясо", "память"];
 
+/** Words left out by hand: see `src/internal/curated-words.ts`. */
+const UKRAINIAN_TOO = ["корзина", "огорода", "похода", "нить", "кровать", "время"];
+const SURZHYK = ["упаковка", "скидка", "коврик", "заказ", "мебель", "перчатки"];
+
 describe("the dictionary gate", () => {
   const endings = Object.values(admitted);
   const collisions = new Map<string, Set<string>>();
@@ -82,6 +86,15 @@ describe("the curated words", () => {
   it("are single lowercase words, none listed twice", () => {
     expect(RU_CURATED.filter((word) => !/^[а-я]{2,}$/u.test(word))).toEqual([]);
     expect(new Set(RU_CURATED).size).toBe(RU_CURATED.length);
+  });
+
+  it("hold no word Ukrainian has too and no known surzhyk", () => {
+    const leftOut = new Set([...UKRAINIAN_TOO, ...SURZHYK]);
+    expect(RU_CURATED.filter((word) => leftOut.has(word))).toEqual([]);
+  });
+
+  it("hold Russian words that brands use too", () => {
+    expect(RU_CURATED).toEqual(expect.arrayContaining(["здоровье", "медведь"]));
   });
 
   it("add only what the letters and the endings do not already decide", () => {
