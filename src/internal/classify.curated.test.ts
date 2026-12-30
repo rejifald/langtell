@@ -38,17 +38,26 @@ describe("rung 2c — deciding", () => {
     });
   });
 
+  it("reads a curated word and an ending as two", () => {
+    expect(read("Набор для сумки")).toMatchObject({ language: "unknown" });
+    expect(read("Набор для разборки мотоциклетной цепи")).toMatchObject({
+      language: "ru",
+      rung: "2c",
+      pieces: 3,
+    });
+  });
+
   it("abstains on one, and the ladder goes on", () => {
-    const text = "Набор для разборки мотоциклетной цепи";
+    const text = "Крючок для мотоциклетной сумки";
     expect(read(text)).toMatchObject({ language: "unknown", rung: null });
     expect(read(text, DEFAULT_ROSTER, says("ru"))).toMatchObject({ rung: 3, pieces: 1 });
   });
 
   it("comes after rung 2a and before rung 2b", () => {
     expect(read("Сумка и кожаная женская")).toMatchObject({ language: "ru", rung: "2a" });
-    // «работа» alone is a rung-2b word.
-    expect(read("работа")).toMatchObject({ rung: "2b", pieces: 0 });
-    expect(read("работа женская кожаная")).toMatchObject({ language: "ru", rung: "2c" });
+    // «хочешь» alone is a rung-2b word.
+    expect(read("хочешь")).toMatchObject({ rung: "2b", pieces: 0 });
+    expect(read("хочешь женская кожаная")).toMatchObject({ language: "ru", rung: "2c" });
   });
 
   it("leaves `pieces` out when an earlier rung decided, and on unknown", () => {
@@ -67,6 +76,23 @@ describe("rung 2c — what is a piece", () => {
 
   it("counts a repeated word once", () => {
     expect(russianPieces("Сумка кожаная, КОЖАНАЯ, кожаная")).toBe(1);
+  });
+
+  it("counts a word once when its ending matches too", () => {
+    const both: LanguageProfile = {
+      ...ru,
+      words: { function: [], frequent: [], curated: ["кожаная"] },
+    };
+    expect(russianPieces("Сумка кожаная", [uk, both])).toBe(1);
+  });
+
+  it("reads a curated word of any length", () => {
+    expect(russianPieces("Сумка из бисера")).toBe(1);
+  });
+
+  it("does not read a curated word inside a longer one", () => {
+    expect(russianPieces("Стол")).toBe(1);
+    expect(russianPieces("Столик")).toBe(0);
   });
 
   it("gives nothing for an exception", () => {
@@ -91,10 +117,16 @@ describe("rung 2c — what is a piece", () => {
 });
 
 describe("rung 2c — candidate-relative", () => {
+  it("drops a curated word another candidate has", () => {
+    // Bulgarian has «набор» and not «ботинки».
+    expect(russianPieces("Набор ботинки", [uk, ru])).toBe(2);
+    expect(russianPieces("Набор ботинки", [uk, ru, bg])).toBe(1);
+  });
+
   it("drops an ending another candidate uses", () => {
     expect(russianPieces("Сумка женская кожаная", [uk, ru, be])).toBe(0);
-    expect(russianPieces("Перчатки мужские зимние", [uk, ru, bg])).toBe(0);
-    expect(russianPieces("Перчатки мужские зимние", [uk, ru, be])).toBe(2);
+    expect(russianPieces("Куртки мужские зимние", [uk, ru, bg])).toBe(0);
+    expect(russianPieces("Куртки мужские зимние", [uk, ru, be])).toBe(2);
     expect(russianPieces("Станция", [ru, kk])).toBe(0);
   });
 

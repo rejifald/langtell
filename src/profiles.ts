@@ -14,6 +14,9 @@
  *                         are not alphabet letters (the intra-word apostrophe).
  *   - `words.function`  — curated grammatical markers, hand-verified.
  *   - `words.frequent`  — common everyday words from a subtitle-frequency corpus.
+ *   - `words.curated`   — which of the hand-picked title words the language has
+ *                         (rung 2c). Stated by every Cyrillic profile, like
+ *                         `endings`.
  *   - `endings`         — which of the admitted word endings the language uses
  *                         (rung 2c). Every Cyrillic profile states its own, an
  *                         empty list included; read off a dictionary of that
@@ -28,6 +31,14 @@
  */
 import type { LanguageCode, LanguageProfile } from "./types.js";
 import { AYA, IE, OE, OST, OY, TSIYA, YAYA } from "./internal/endings.js";
+import {
+  BE_CURATED,
+  BG_CURATED,
+  KK_CURATED,
+  MK_CURATED,
+  RU_CURATED,
+  SR_CURATED,
+} from "./internal/curated-words.js";
 import { FREQUENT_GENERATED } from "./internal/frequent.js";
 
 /** Belarusian has no subtitle frequency data — hand-curated content words. */
@@ -132,6 +143,7 @@ const uk: LanguageProfile = {
       "вони",
     ],
     frequent: FREQUENT_GENERATED["uk"] ?? [],
+    curated: [],
   },
 };
 
@@ -172,6 +184,7 @@ const ru: LanguageProfile = {
       "они",
     ],
     frequent: FREQUENT_GENERATED["ru"] ?? [],
+    curated: RU_CURATED,
   },
 };
 
@@ -202,6 +215,7 @@ const be: LanguageProfile = {
       "быў",
     ],
     frequent: FREQUENT_GENERATED["be"] ?? BE_FREQUENT,
+    curated: BE_CURATED,
   },
 };
 
@@ -232,6 +246,7 @@ const bg: LanguageProfile = {
       "вие",
     ],
     frequent: FREQUENT_GENERATED["bg"] ?? BG_FREQUENT,
+    curated: BG_CURATED,
   },
 };
 
@@ -312,6 +327,7 @@ const sr: LanguageProfile = {
     ],
     // Hand-curated Cyrillic fallback — see SR_FREQUENT. Flagged for review.
     frequent: FREQUENT_GENERATED["sr"] ?? SR_FREQUENT,
+    curated: SR_CURATED,
   },
 };
 
@@ -345,6 +361,7 @@ const mk: LanguageProfile = {
       "сите",
     ],
     frequent: FREQUENT_GENERATED["mk"] ?? [],
+    curated: MK_CURATED,
   },
 };
 
@@ -390,6 +407,7 @@ const kk: LanguageProfile = {
     ],
     // Corpus-derived from the smaller `kk_full.txt` (no curated kk_50k exists).
     frequent: FREQUENT_GENERATED["kk"] ?? [],
+    curated: KK_CURATED,
   },
 };
 

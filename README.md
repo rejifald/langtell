@@ -138,28 +138,33 @@ own script (`textInScope`), so Latin letters can't lift a short Cyrillic name ov
 trigram length floor. `compile({ isolateScripts: true })` and
 `createFrancEngine(candidates, { isolateScripts: true })` forward the same option.
 
-#### Short titles without a distinctive letter: curated endings (opt-in)
+#### Short titles without a distinctive letter: curated endings and words (opt-in)
 
 A Russian product title often holds no letter that Ukrainian lacks, and no word from
 the frequency lists. `curatedEvidence` adds a rung between the function words and the
-frequent words, `"2c"`, that reads word endings one candidate uses and no other does:
+frequent words, `"2c"`, that reads word endings and hand-picked title words that one
+candidate has and no other does:
 
 ```ts
 classifyBySnippet("Сумка женская кожаная", [uk, ru]);
 // → { language: "unknown", … }
 classifyBySnippet("Сумка женская кожаная", [uk, ru], undefined, { curatedEvidence: true });
 // → { language: "ru", margin: 2, rung: "2c", pieces: 2, … }      «-ая» twice
+classifyBySnippet("Коврик для ванной", [uk, ru], undefined, { curatedEvidence: true });
+// → { language: "ru", margin: 2, rung: "2c", pieces: 2, … }      «коврик» and «-ой»
 ```
 
-- **It needs a lead of two pieces** (`CURATED_MIN_LEAD`). A piece is a word of four
-  letters or more with such an ending; a repeated word is one piece, and words from
-  another candidate's lists count against.
+- **It needs a lead of two pieces** (`CURATED_MIN_LEAD`). A piece is a word on the
+  candidate's `words.curated` list, or a word of four letters or more with such an
+  ending. A word is one piece even when both hold, a repeated word is one piece, and
+  words from another candidate's lists count against.
 - **Quoted words are never read,** so a brand name in quotation marks says nothing.
 - **`pieces` is the net lead** rung 2c counted for the winning language. It is there
   when a later rung decided too, so you can ask for a piece behind a trigram verdict.
-- **Each profile states its endings** (`endings`), and two candidates that share one
-  cancel it out. Every admitted ending is checked against a full Ukrainian dictionary
-  in this repo's tests; the Ukrainian words that carry it are listed as exceptions.
+- **Each profile states its endings and words** (`endings`, `words.curated`), and two
+  candidates that share one cancel it out. Everything admitted is checked against a
+  full Ukrainian dictionary in this repo's tests: the Ukrainian words that carry an
+  ending are listed as exceptions, and a word Ukrainian has is not admitted.
 
 `compile({ curatedEvidence: true })` forwards the same option.
 
