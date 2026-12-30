@@ -13,19 +13,22 @@
  * Russian only. Brands, context and what a title means are not its concern; the
  * rung's lead of two and its reading of quotations deal with those.
  *
- * Two kinds of word do not belong to Russian only and are left out by hand, because the gate's dictionary does not
- * know them:
+ * Two kinds of word do not belong to Russian only and are left out by hand,
+ * because the gate's dictionary does not know them:
  *
  * - Words Ukrainian has too, as an old or a variant form, often with another
- *   meaning: «корзина», «огорода» (also a fence), «похода» (also a gait). Checked against the archaic and
- *   variant lists of VESUM, a larger Ukrainian dictionary.
- * - Known surzhyk: Russian words people use inside Ukrainian, such as «упаковка»,
- *   «коврик», «заказ». In a title they do not say which language it is in. Taken
- *   from VESUM's list of words to replace and from Ukrainian shop pages. Telling
- *   surzhyk from Russian is a question of its own, not one for this list.
+ *   meaning: «корзина», «огорода» (also a fence), «похода» (also a gait).
+ *   Checked against the archaic and variant lists of VESUM, a larger
+ *   Ukrainian dictionary.
+ * - Known surzhyk: Russian words people use inside Ukrainian, such as
+ *   «упаковка», «коврик», «заказ». In a title they do not say which language
+ *   it is in. Taken from VESUM's list of words to replace and from Ukrainian
+ *   shop pages. Telling surzhyk from Russian is a question of its own, not
+ *   one for this list.
  *
- * A Russian-only word is listed also when a brand uses it. So an unquoted brand can read a Ukrainian title as Russian («Крем Чистая
- * линия»); in quotation marks it gives no pieces.
+ * A Russian-only word is listed also when a brand uses it. So an unquoted
+ * brand can read a Ukrainian title as Russian («Крем Чистая линия»); in
+ * quotation marks it gives no pieces.
  *
  * Behind `langtell/profiles`, like the other lists: the zero-dependency core never
  * imports it.
@@ -35,7 +38,7 @@ const words = (list: string): readonly string[] => list.trim().split(/\s+/u);
 export const RU_CURATED: readonly string[] = [
   // Sets, packs, condition
   ...words(`
-    набор набора наборе наборов комплекте  мешок мешочек мешочки ящиков
+    набор набора наборе наборов комплекте мешок мешочек мешочки ящиков
     коробке количество количестве размер размера размеров размере размерах веса
     весом длина глубина толщина диаметр диаметром емкости мощностью цвет цвета цвете
     цветов наличии распродажа распродажи подарок подарка подарки подарков подарком
@@ -43,19 +46,19 @@ export const RU_CURATED: readonly string[] = [
   `),
   // Clothing
   ...words(`
-    одежда обувь обуви  платье платья платьев рубашка рубашки рубашек штанов джинсов
+    одежда обувь обуви платье платья платьев рубашка рубашки рубашек штанов джинсов
     свитер пиджак варежки белье белья ремень ремня ремней ремешок ремешки кошелек
     кошельки кошелька рюкзаков кроссовки кроссовок сапожки босоножек тапочек стельки
     стелька шнурков молнии пуговицах воротник воротником шарфов шерстью кожи кожей
     замш флисом подкладке женский женских женского женским женском мужских мужского
-    мужским  девочек девочка девочки девочкам девочке мальчиков мальчикам
+    мужским девочек девочка девочки девочкам девочке мальчиков мальчикам
     мальчики девушек девушка девушки парней детей детский детских детского детским
     детском дети детям младенцев подростков подростка школьников
   `),
   // Home, furniture
   ...words(`
     стол столов столешница столешницей стул стула стулья стульев стульчик кресло
-    кресла кресел креслом  кроватью диванов шкаф шкафа шкафов шкафчик зеркало
+    кресла кресел креслом кроватью диванов шкаф шкафа шкафов шкафчик зеркало
     зеркала зеркалом зеркал стеллаж стеллажи дверь двери дверца дверцей окно окон
     окна стенки ковров ковер одеяло одеяла одеял подушек наволочек полотенца
     полотенец занавески светильник светильники светильника светильников гирлянда
@@ -243,7 +246,7 @@ export const BG_CURATED: readonly string[] = words(`
   обзора сравнения серия серии сезона песни песен стоят приготовления пирожки супа
   тесто ремонта проверка способ способа нужно история истории неделя недели часов часа
   времени снова урока вместо между более две безопасности производителя производства
-  страна работа вида техника техники  магнит магнита фигурка фигурки украшения
+  страна работа вида техника техники магнит магнита фигурка фигурки украшения
   обои игла ведро ведра метла цена цене интернет оригинал блокировка метров блоков
   дисков видов ответ процентов бизнес бизнеса радиатор радиатора поилка отопления
   измерения движения продуктов фруктов вкусно перца маникюр педикюра бижутерия капли
@@ -260,7 +263,7 @@ export const SR_CURATED: readonly string[] = words(`
   петли железо железа крема лица тела тело ног кожу средство средства средством
   витамин игра игру елка сада туризма кошка белом красном обзор обзора смотри сезона
   супа тесто ремонта замена нужно года лет году часа минут времени снова урока две
-  страна работа виде вида техника  обои игла ведро ведра метла цена цене
+  страна работа виде вида техника обои игла ведро ведра метла цена цене
   бесплатно интернет интернета оригинал руководство видов камин доме ужина хлеба перца
   сна мозаика литература из интересно утро
 `);
@@ -274,7 +277,7 @@ export const MK_CURATED: readonly string[] = words(`
   ног духов средство средства витамин игра кукол творчество елка елки снежинки сада
   кошка клетка смотри серии сезона песни супа тесто замена проверка советов нужно
   истории года лет недели часов часа минут времени снова две производства страна
-  работа виде вида техника техники детали  фигурка колец подвеска подвески обои
+  работа виде вида техника техники детали фигурка колец подвеска подвески обои
   обоев пакетов игл игла баков ведро ведра метла цена цене ценам бесплатно интернет
   товаров оригинал предметов блоков дисков видов вопрос процентов документов камин
   поилка доме вкусно ужина перца учебник учебника литература лепки из интересно
