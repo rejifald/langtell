@@ -65,7 +65,7 @@ export interface LanguageProfile {
    *  distinctiveness stays candidate-relative, so a mark shared by ≥2 candidates
    *  cancels out. Optional. */
   marks?: string;
-  /** Curated lexical markers, split into two tiers (rungs 2a/2b). Optional — a
+  /** Curated lexical markers, split into tiers (rungs 2a, 2b and 2c). Optional — a
    *  profile with only an `alphabet` still classifies on distinctive letters. */
   words?: {
     /** Grammatical markers (conjunctions, prepositions, pronouns, particles),
@@ -73,6 +73,11 @@ export interface LanguageProfile {
     function: readonly string[];
     /** Corpus-frequent content words. Lower-precision backstop. */
     frequent: readonly string[];
+    /** Hand-picked words of short titles that a sibling language does not have.
+     *  Read only by rung 2c, under `ClassifyOptions.curatedEvidence`. Raw, like
+     *  `endings`: list a word of another language's tier here when this one has it
+     *  too, and the two cancel out at runtime. Optional. */
+    curated?: readonly string[];
   };
   /** The admitted word endings this language uses. Read only by rung 2c, under
    *  `ClassifyOptions.curatedEvidence`. Raw, like `alphabet`: list an ending even
@@ -182,7 +187,7 @@ export interface DetectorConfig<E extends readonly EvidenceSource[] = []> {
    *  `createFrancEngine(candidates, { isolateScripts: true })`). */
   isolateScripts?: boolean;
   /** Forwarded to the built-in text producer's classifier: read rung 2c, the
-   *  curated word endings. Off by default. See `ClassifyOptions.curatedEvidence`
+   *  curated word endings and words. Off by default. See `ClassifyOptions.curatedEvidence`
    *  in `langtell/classify`. */
   curatedEvidence?: boolean;
 }

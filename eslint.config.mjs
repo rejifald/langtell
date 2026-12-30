@@ -54,7 +54,11 @@ export default tseslint.config(
     rules: { "@typescript-eslint/no-unused-vars": "off" },
   },
   {
-    files: ["**/*.config.ts", "**/*.config.mjs", "eslint.config.mjs"],
+    files: ["**/*.config.ts", "**/*.config.mjs", "eslint.config.mjs", "scripts/**/*.mjs"],
     extends: [tseslint.configs.disableTypeChecked],
+  },
+  {
+    files: ["scripts/**/*.mjs"],
+    languageOptions: { globals: { URL: "readonly", console: "readonly", fetch: "readonly" } },
   },
 );

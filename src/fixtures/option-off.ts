@@ -4,9 +4,10 @@
  * `src/option-off.test.ts` compares them with this code's.
  *
  * The answers depend on the word lists too. When a later change edits a list on
- * purpose, regenerate them from the last release before the option in question:
- * run {@link answers} with that release's own `classifyBySnippet`, `compile` and
- * `getProfiles` from npm.
+ * purpose, record them again with the code of the last release before the option
+ * in question and the lists of today: run {@link answers} with that release's own
+ * `classifyBySnippet` and `compile` from npm, and this repo's `getProfiles`. Then
+ * the comparison still shows what the code changed, and nothing else.
  */
 import type { compile } from "../compile.js";
 import type { ClassifyOptions, classifyBySnippet, Rung3Resolver } from "../internal/classify.js";

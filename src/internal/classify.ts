@@ -7,8 +7,8 @@
  *   1   alphabet       — characters distinctive within the candidate set
  *   2a  function words — curated grammatical markers (highest precision)
  *   2c  curated pieces — opt-in ({@link ClassifyOptions.curatedEvidence}): word
- *                        endings one candidate uses and no other does; read
- *                        between 2a and 2b, and needs a lead of
+ *                        endings and hand-picked words one candidate uses and no
+ *                        other does; read between 2a and 2b, and needs a lead of
  *                        {@link CURATED_MIN_LEAD}
  *   2b  frequent words — corpus content words
  *   3   franc          — optional trigram backstop for the distinctive-free
@@ -145,9 +145,11 @@ export interface ClassifyOptions {
    * Read rung 2c, the curated evidence, between rungs 2a and 2b. Off by default;
    * when on:
    *
-   * - **A piece** is a word of at least {@link ENDING_MIN_LETTERS} letters whose
-   *   ending exactly one candidate uses ({@link LanguageProfile.endings}) and
-   *   which is not on that ending's exception list. A repeated word is one piece.
+   * - **A piece** is a word that exactly one candidate has, in one of two ways: it
+   *   is on that candidate's `words.curated` list, or it has at least
+   *   {@link ENDING_MIN_LETTERS} letters and an ending of that candidate's
+   *   ({@link LanguageProfile.endings}) without being on the ending's exception
+   *   list. A word is one piece even when both hold, and a repeated word is one.
    * - **A candidate's lead** is its pieces minus the evidence for the strongest
    *   other candidate: that one's pieces plus the words of its `function` and
    *   `frequent` lists. A word that is evidence for two candidates counts for
@@ -159,7 +161,7 @@ export interface ClassifyOptions {
    *
    * It exists for short titles without a distinctive letter: nothing in «Сумка
    * женская кожаная» is a letter Ukrainian lacks, but «женская» and «кожаная» are
-   * not Ukrainian forms.
+   * not Ukrainian forms, and neither is «набор» in «Набор для сумки».
    */
   curatedEvidence?: boolean;
 }
@@ -507,19 +509,22 @@ function endingOf(token: string, scoped: readonly LanguageProfile[]): string | n
 
 /**
  * Rung 2c's count: each candidate's net lead in pieces (see
- * {@link ClassifyOptions.curatedEvidence}). Only endings are pieces; a word from
- * a candidate's existing lists argues against the others and never for its own.
+ * {@link ClassifyOptions.curatedEvidence}). Only endings and curated words are
+ * pieces; a word from a candidate's other lists argues against the rest and never
+ * for its own.
  */
 function curatedLeads(text: string, scoped: readonly LanguageProfile[]): Map<string, number> {
   const listed = scoped.map(
     ({ words }) => new Set([...(words?.function ?? []), ...(words?.frequent ?? [])]),
   );
+  const curated = scoped.map(({ words }) => new Set(words?.curated ?? []));
   const pieces = scoped.map(() => 0);
   const evidence = scoped.map(() => 0);
   for (const token of new Set(tokenize(text))) {
     const ending = endingOf(token, scoped);
     const carries = scoped.map(
-      ({ endings = [] }) => ending !== null && endings.some((e) => e.ending === ending),
+      ({ endings = [] }, i) =>
+        curated[i]?.has(token) || (ending !== null && endings.some((e) => e.ending === ending)),
     );
     const owners = scoped.flatMap((_, i) => (carries[i] || listed[i]?.has(token) ? [i] : []));
     const [owner] = owners;

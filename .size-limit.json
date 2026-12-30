@@ -18,7 +18,7 @@
   {
     "name": "profiles data (opt-in subpath \u2014 heavy word lists live here, not in core)",
     "path": "dist/profiles.js",
-    "limit": "12 kB"
+    "limit": "14 kB"
   },
   {
     "name": "classify verdict (opt-in subpath \u2014 franc-free, no profile data)",

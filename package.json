@@ -90,6 +90,7 @@
     "publint": "publint",
     "attw": "attw --pack . --profile esm-only",
     "size": "size-limit",
+    "generate:uk-frequent": "node --experimental-strip-types scripts/generate-uk-frequent.mjs",
     "package:check": "pnpm run publint && pnpm run attw",
     "changeset": "changeset",
     "version-packages": "changeset version",
