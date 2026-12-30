@@ -42,6 +42,14 @@ export interface Classification {
   evidence: LanguageEvidence[];
 }
 
+/** A word ending used as evidence by rung 2c of the classifier. */
+export interface WordEnding {
+  /** Lowercased, without a hyphen (`"ая"`). */
+  ending: string;
+  /** Lowercased words that carry the ending and are evidence for no language. */
+  exceptions: readonly string[];
+}
+
 /** A candidate language, used by the text engines for roster-relative scoring.
  *
  * Distinctiveness is computed at runtime relative to the active candidate set —
@@ -66,6 +74,11 @@ export interface LanguageProfile {
     /** Corpus-frequent content words. Lower-precision backstop. */
     frequent: readonly string[];
   };
+  /** The admitted word endings this language uses. Read only by rung 2c, under
+   *  `ClassifyOptions.curatedEvidence`. Raw, like `alphabet`: list an ending even
+   *  when another language shares it, and the two cancel out at runtime.
+   *  Optional — a profile without it is taken to use none of them. */
+  endings?: readonly WordEnding[];
   /** ISO 639-3 code, used to scope the optional franc engine's `only`
    *  restriction. Omit to skip franc for this profile. */
   iso6393?: string;
@@ -168,6 +181,10 @@ export interface DetectorConfig<E extends readonly EvidenceSource[] = []> {
    *  `langtell/classify`. Opt-in engines take their own option (e.g.
    *  `createFrancEngine(candidates, { isolateScripts: true })`). */
   isolateScripts?: boolean;
+  /** Forwarded to the built-in text producer's classifier: read rung 2c, the
+   *  curated word endings. Off by default. See `ClassifyOptions.curatedEvidence`
+   *  in `langtell/classify`. */
+  curatedEvidence?: boolean;
 }
 
 /** The compiled detector. Synchronous when every source is sync; `Promise`-typed

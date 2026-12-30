@@ -58,6 +58,19 @@ const QUOTED_PATTERNS: readonly RegExp[] = [
   /"[^"]*"/g, // straight
 ];
 
+/**
+ * Drop quoted spans whatever their size.
+ *
+ * For evidence that must come from the writer's own words: in «Крем "Чистая
+ * линия"» the quoted brand is most of the letters, so {@link stripQuoted} keeps
+ * it, and a Ukrainian product would be read as Russian for its brand name.
+ */
+export function dropQuoted(text: string): string {
+  let out = text;
+  for (const re of QUOTED_PATTERNS) out = out.replace(re, " ");
+  return out;
+}
+
 /** Letters, for weighing how much of a text a span is. */
 function letterCount(text: string): number {
   return (text.match(/\p{L}/gu) ?? []).length;
@@ -79,8 +92,7 @@ function letterCount(text: string): number {
  * plainly are and the text is returned untouched.
  */
 export function stripQuoted(text: string): string {
-  let out = text;
-  for (const re of QUOTED_PATTERNS) out = out.replace(re, " ");
+  const out = dropQuoted(text);
   if (out === text) return text;
   return letterCount(out) * 2 >= letterCount(text) ? out : text;
 }

@@ -27,4 +27,5 @@ export type {
   SourceInput,
   SyncSource,
   Weights,
+  WordEnding,
 } from "./types.js";
